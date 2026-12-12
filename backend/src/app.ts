@@ -1,9 +1,34 @@
+
 import cors from 'cors';
 import express, { Express } from 'express';
+import Database from 'better-sqlite3';
 
-const app: Express = express();
+import { createAuthRouter } from './routes/auth.routes';
 
-app.use(cors());
-app.use(express.json());
+/**
+ * Creates an Express application.
+ *
+ * Dependencies are injected so that tests can use isolated
+ * in-memory databases instead of the production database.
+ *
+ * @param db - SQLite database connection.
+ * @param jwtSecret - Secret used to sign authentication tokens.
+ * @returns Configured Express application.
+ */
+export function createApp(
+  db: Database.Database,
+  jwtSecret: string
+): Express {
+  const app: Express = express();
 
-export default app;
+  // Enable cross-origin requests from the frontend.
+  app.use(cors());
+
+  // Parse incoming JSON request bodies.
+  app.use(express.json());
+
+  // Register authentication endpoints.
+  app.use('/api/auth', createAuthRouter(db, jwtSecret));
+
+  return app;
+}
