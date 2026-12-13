@@ -5,6 +5,7 @@ import Database from 'better-sqlite3';
 
 import { createAuthRouter } from './routes/auth.routes';
 import { createEventRouter } from './routes/events.routes';
+import { createBookingRouter } from './routes/bookings.routes';
 
 /**
  * Creates an Express application.
@@ -30,6 +31,11 @@ export function createApp(
 
   // Register authentication endpoints.
   app.use('/api/auth', createAuthRouter(db, jwtSecret));
+
+  // Register event management endpoints.
   app.use('/api/events', createEventRouter(db, jwtSecret));
+
+  // Register booking and cancellation endpoints.
+  app.use('/api', createBookingRouter(db, jwtSecret));
   return app;
 }
